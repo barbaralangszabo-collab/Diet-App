@@ -27,6 +27,7 @@
 
 
 
+
 <meta name="theme-color" content="#49E8CC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -905,8 +906,8 @@ function renderShop(){
   const {out,done,key}=shopList();const pan=store.get('etrend-pantry',{});
   const home=[];
   const groups=out.map(g=>({label:g.label,items:g.items.filter(it=>{if(pan[it.id]){home.push(it);return false}return true})})).filter(g=>g.items.length);
-  document.getElementById('shop').innerHTML=groups.map(g=>`<div class="panel"><h3>${g.label}</h3><ul>${g.items.map(it=>`<li class="${done[it.id]?'done':''}"><label for="c-${it.id}"><input type="checkbox" id="c-${it.id}" data-id="${it.id}" ${done[it.id]?'checked':''}><span>${esc(it.name)}</span><span class="q">${it.q}</span><button class="pantrybtn" data-pan="${it.id}" title="Mindig van otthon – vedd le a listáról">otthon van</button></label></li>`).join('')}</ul></div>`).join('')+
-   (home.length?`<div class="panel" style="background:var(--paper)"><h3>Otthon megvan</h3><p class="small-note" style="margin-bottom:8px">Ezek nem kerülnek a listára, amíg vissza nem teszed őket.</p><ul>${home.map(it=>`<li><label><span></span><span>${esc(it.name)}</span><span class="q" style="color:var(--muted)">${it.q}</span><button class="pantrybtn" data-unpan="${it.id}">visszatesz</button></label></li>`).join('')}</ul></div>`:'');
+  document.getElementById('shop').innerHTML=groups.map(g=>`<div class="panel"><h3>${g.label}</h3><ul>${g.items.map(it=>`<li class="${done[it.id]?'done':''}"><label for="c-${it.id}"><input type="checkbox" id="c-${it.id}" data-id="${it.id}" ${done[it.id]?'checked':''}><span>${esc(it.name)}</span><button class="pantrybtn" data-pan="${it.id}" title="Mindig van otthon – vedd le a listáról">otthon van</button></label></li>`).join('')}</ul></div>`).join('')+
+   (home.length?`<div class="panel" style="background:var(--paper)"><h3>Otthon megvan</h3><p class="small-note" style="margin-bottom:8px">Ezek nem kerülnek a listára, amíg vissza nem teszed őket.</p><ul>${home.map(it=>`<li><label><span></span><span>${esc(it.name)}</span><button class="pantrybtn" data-unpan="${it.id}">visszatesz</button></label></li>`).join('')}</ul></div>`:'');
   document.querySelectorAll('[data-pan]').forEach(b=>b.onclick=e=>{e.preventDefault();const p=store.get('etrend-pantry',{});p[b.dataset.pan]=1;store.set('etrend-pantry',p);renderShop()});
   document.querySelectorAll('[data-unpan]').forEach(b=>b.onclick=e=>{e.preventDefault();const p=store.get('etrend-pantry',{});delete p[b.dataset.unpan];store.set('etrend-pantry',p);renderShop()});
   document.querySelectorAll('#shop input').forEach(c=>c.onchange=()=>{const d=store.get(key,{});d[c.dataset.id]=c.checked;store.set(key,d);c.closest('li').classList.toggle('done',c.checked);shopCount()});
@@ -996,7 +997,7 @@ function init(){
   document.getElementById('esel').onchange=e=>{eweek=+e.target.value;renderWorkouts()};
   document.getElementById('clear').onclick=()=>{const {key}=shopList();store.set(key,{});renderShop()};
   document.getElementById('only').onclick=()=>{const b=document.getElementById('only');const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));document.getElementById('shop').classList.toggle('only',on)};
-  document.getElementById('copy').onclick=async()=>{const {out,w,done}=shopList();const pan=store.get('etrend-pantry',{});const gs=out.map(g=>({label:g.label,items:g.items.filter(i=>!pan[i.id]&&done[i.id])})).filter(g=>g.items.length);if(!gs.length){document.getElementById('copymsg').textContent='Előbb pipáld ki, amit meg kell venned.';return}const txt=`Bevásárlólista – ${w+1}. hét\n\n`+gs.map(g=>g.label+'\n'+g.items.map(i=>'- '+i.name+(i.q?': '+i.q:'')).join('\n')).join('\n\n');const msg=document.getElementById('copymsg');try{await navigator.clipboard.writeText(txt);msg.textContent='Kimásolva – beillesztheted egy üzenetbe vagy jegyzetbe.'}catch(e){msg.textContent='A másolás itt nem engedélyezett; jelöld ki és másold a listát kézzel.'}};
+  document.getElementById('copy').onclick=async()=>{const {out,w,done}=shopList();const pan=store.get('etrend-pantry',{});const gs=out.map(g=>({label:g.label,items:g.items.filter(i=>!pan[i.id]&&done[i.id])})).filter(g=>g.items.length);if(!gs.length){document.getElementById('copymsg').textContent='Előbb pipáld ki, amit meg kell venned.';return}const txt=`Bevásárlólista – ${w+1}. hét\n\n`+gs.map(g=>g.label+'\n'+g.items.map(i=>'- '+i.name).join('\n')).join('\n\n');const msg=document.getElementById('copymsg');try{await navigator.clipboard.writeText(txt);msg.textContent='Kimásolva – beillesztheted egy üzenetbe vagy jegyzetbe.'}catch(e){msg.textContent='A másolás itt nem engedélyezett; jelöld ki és másold a listát kézzel.'}};
   window.addEventListener('hashchange',render);
   document.getElementById('psel').onchange=renderPrep;
 
