@@ -29,6 +29,7 @@
 
 
 
+
 <meta name="theme-color" content="#49E8CC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -442,7 +443,7 @@ main{padding:24px 0 60px}
       <span class="small-note" id="shopcount"></span>
       <span class="small-note" id="copymsg" role="status"></span>
     </div>
-    <p class="small-note" style="margin-bottom:14px"><b>Pipáld ki, amit meg kell venned.</b> A „Kipipáltak másolása” csak ezeket másolja ki, a „Csak a kipipáltak” gombbal pedig a boltban csak ezek látszanak. A vacsorát mindig dupla adagban főzöd: a második adag a következő napi ebéd, ezért a lista a vacsorák hozzávalóit kétszeres mennyiségben tartalmazza. A mennyiségek a beállított kalóriacélhoz igazodnak.</p>
+    <p class="small-note" style="margin-bottom:14px"><b>Pipáld ki, amit meg kell venned.</b> A „Kipipáltak másolása” csak ezeket másolja ki, a „Csak a kipipáltak” gombbal pedig a boltban csak ezek látszanak. Mindig az aktuális hét listája nyílik meg; a választóval előre is megnézheted a következő hetet.</p>
     <div class="shop" id="shop"></div>
   </section>
   <section class="view" id="v-elofozes" aria-label="Előfőzés">
@@ -737,7 +738,8 @@ function renderTracker(){
 }
 
 // ---------- week ----------
-function weekOptions(sel){const n=Math.ceil(DAYS/7);sel.innerHTML=Array.from({length:n},(_,w)=>{const a=dateOf(w*7),b=dateOf(Math.min(DAYS-1,w*7+6));return `<option value="${w}">${w+1}. hét${w*7>=PLAN_LEN&&(w*7)%PLAN_LEN<7?' – '+(cycleOf(w*7)+1)+'. kör indul':''} · ${MON[a.getMonth()].slice(0,3)}. ${a.getDate()}. – ${MON[b.getMonth()].slice(0,3)}. ${b.getDate()}.</option>`}).join('')}
+function todayIdx(){const t=new Date();const t0=new Date(t.getFullYear(),t.getMonth(),t.getDate());const di=Math.round((t0-state.start)/86400000);return di>=0&&di<DAYS?di:0}
+function weekOptions(sel){const n=Math.ceil(DAYS/7);const cw=Math.floor(todayIdx()/7);sel.innerHTML=Array.from({length:n},(_,w)=>{const a=dateOf(w*7),b=dateOf(Math.min(DAYS-1,w*7+6));return `<option value="${w}">${w+1}. hét${w*7>=PLAN_LEN&&(w*7)%PLAN_LEN<7?' – '+(cycleOf(w*7)+1)+'. kör indul':''} · ${MON[a.getMonth()].slice(0,3)}. ${a.getDate()}. – ${MON[b.getMonth()].slice(0,3)}. ${b.getDate()}.${w===cw?' (ez a hét)':''}</option>`}).join('')}
 function renderWeek(){
   const w=+document.getElementById('wsel').value,f=factor();let h='';
   for(let i=w*7;i<Math.min(DAYS,w*7+7);i++){const p=planDay(i),d=dateOf(i),n=dayTotals(i,f);
@@ -977,7 +979,7 @@ function render(){
   if(v==='edzes')renderWorkouts();
   if(v==='naplo')renderLog();
   if(v==='elofozes')renderPrep();
-  if(v==='bevasarlas')renderShop();
+  if(v==='bevasarlas'){const ss=document.getElementById('ssel');weekOptions(ss);ss.value=Math.floor(todayIdx()/7);renderShop()}
   if(v==='receptek')renderRecipes();
   if(v==='alapok')renderBasics();
 }
@@ -988,7 +990,8 @@ function init(){
   const di=Math.round((t0-state.start)/86400000);state.day=di>=0&&di<DAYS?di:0;
   const k=document.getElementById('kcal');k.value=state.kcal;
   weekOptions(document.getElementById('wsel'));weekOptions(document.getElementById('ssel'));
-  document.getElementById('ssel').value=Math.floor(state.day/7);
+  document.getElementById('ssel').value=Math.floor(todayIdx()/7);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&current()==='bevasarlas')render()});
   si.onchange=()=>{if(!si.value)return;state.start=parse(si.value);store.set('etrend-start',si.value);weekOptions(document.getElementById('wsel'));weekOptions(document.getElementById('ssel'));weekOptions(document.getElementById('psel'));render()};
   document.querySelectorAll('#modesw button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
   k.oninput=()=>{state.kcal=+k.value;store.set('etrend-kcal',state.kcal);render()};
